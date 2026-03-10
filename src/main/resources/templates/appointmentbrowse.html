@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Book Appointment</title>
+</head>
+<!-- TODO: implement thymeleaf front end rendering(replaces JSP)-->
+<body>
+  <table>
+    <tr>
+      <!-- tutor info on left -->
+      <td>
+        <p>Tutor Name</p>
+        <p>Tutor City</p>
+        <p>Tutor Rate: ($/hr)</p>
+        <hr/>
+        <Strong>Subjects:</Strong>
+        <ul>
+          <li>Math</li>
+          <li>Science</li>
+          <li>etc</li>
+        </ul>
+      </td>
+      <!-- weekly calendar on right -->
+      <td>
+        (less than) week label (greater than)
+      </td>
+      <table border ="1">
+        <tr>
+          <th>Mon</th>
+          <th>Tue</th>
+          <th>Wed</th>
+          <th>Thu</th>
+          <th>Fri</th>
+          <th>Sat</th>
+          <th>Sun</th>
+        </tr>
+        <tr>
+          <td>for each day
+            <div> for each busy slot
+              <small>startTime - endTime</small>
+            </div>
+            <div> for each open slot
+              <small>startTime - endTime</small>
+            </div>
+          </td>
+        </tr>
+      </table>
+    </tr>
+  </table>
+
+<hr/>
+<!-- Booking Form -->
+<h3>Book an Appointment</h3>
+<form>
+  <input/>
+  <label>Day</label>
+  <select id = "day" name = "day">
+    <option>Monday</option>
+    <option>Tuesday</option>
+    <option>Wednesday</option>
+    <option>Thursday</option>
+    <option>Friday</option>
+    <option>Saturday</option>
+    <option>Sunday</option>
+  </select>
+  <label>Start Time</label>
+  <input>
+  <label>Recurring Weekly
+    <input>
+  </label>
+  <button>Book</button>
+</form>
+</body>
+</html>
