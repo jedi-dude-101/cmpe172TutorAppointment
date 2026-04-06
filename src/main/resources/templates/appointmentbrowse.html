@@ -1,75 +1,145 @@
 <!DOCTYPE html>
-<html lang="en">
+<html xmlns:th="http://www.thymeleaf.org">
 <head>
-    <meta charset="UTF-8">
-    <title>Book Appointment</title>
+    <meta charset="UTF-8"/>
+    <title>TutorConnect - Book Appointment</title>
+    <link rel="stylesheet" th:href="@{/css/styles.css}"/>
 </head>
-<!-- TODO: implement thymeleaf front end rendering(replaces JSP)-->
 <body>
-  <table>
-    <tr>
-      <!-- tutor info on left -->
-      <td>
-        <p>Tutor Name</p>
-        <p>Tutor City</p>
-        <p>Tutor Rate: ($/hr)</p>
-        <hr/>
-        <Strong>Subjects:</Strong>
-        <ul>
-          <li>Math</li>
-          <li>Science</li>
-          <li>etc</li>
-        </ul>
-      </td>
-      <!-- weekly calendar on right -->
-      <td>
-        (less than) week label (greater than)
-      </td>
-      <table border ="1">
-        <tr>
-          <th>Mon</th>
-          <th>Tue</th>
-          <th>Wed</th>
-          <th>Thu</th>
-          <th>Fri</th>
-          <th>Sat</th>
-          <th>Sun</th>
-        </tr>
-        <tr>
-          <td>for each day
-            <div> for each busy slot
-              <small>startTime - endTime</small>
-            </div>
-            <div> for each open slot
-              <small>startTime - endTime</small>
-            </div>
-          </td>
-        </tr>
-      </table>
-    </tr>
-  </table>
 
-<hr/>
-<!-- Booking Form -->
-<h3>Book an Appointment</h3>
-<form>
-  <input/>
-  <label>Day</label>
-  <select id = "day" name = "day">
-    <option>Monday</option>
-    <option>Tuesday</option>
-    <option>Wednesday</option>
-    <option>Thursday</option>
-    <option>Friday</option>
-    <option>Saturday</option>
-    <option>Sunday</option>
-  </select>
-  <label>Start Time</label>
-  <input>
-  <label>Recurring Weekly
-    <input>
-  </label>
-  <button>Book</button>
-</form>
+    <nav>
+        <a class="nav-logo" href="/">TutorConnect</a>
+        <div class="nav-links">
+            <a class="btn btn-ghost" href="/account">Account</a>
+        </div>
+    </nav>
+
+    <div class="page-wrapper">
+        <div style="display: grid; grid-template-columns: 220px 1fr; gap: 2rem; align-items: start;">
+
+            <!-- Left: Tutor Info -->
+            <div class="card" style="text-align: center;">
+                <div class="tutor-avatar" style="margin: 0 auto 1rem; width:64px; height:64px; font-size:2rem;">
+                    &#128100;
+                </div>
+                <div class="tutor-name"
+                     th:text="${tutor.FirstN} + ' ' + ${tutor.LastN}"></div>
+                <div class="profile-meta" th:text="${tutor.City}"></div>
+                <div style="font-size:1.1rem; font-weight:600; color:var(--accent); margin: 0.5rem 0;"
+                     th:text="'$' + ${tutor.Rate} + '/hr'"></div>
+
+                <hr style="border:none; border-top:1px solid var(--border); margin: 1rem 0;"/>
+
+                <div style="text-align:left;">
+                    <strong style="font-size:0.85rem; text-transform:uppercase;
+                                   letter-spacing:0.05em; color:var(--text-muted);">
+                        Subjects
+                    </strong>
+                    <div style="margin-top:0.5rem; display:flex; flex-wrap:wrap; gap:0.4rem;">
+                        <span class="tag"
+                              th:each="subject : ${subjects}"
+                              th:text="${subject.Subject}"></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right: Calendar + Booking Form -->
+            <div>
+
+                <!-- Week Navigation -->
+                <div class="week-nav">
+                    <form action="/appointmentBrowse" method="get" style="display:inline;">
+                        <input type="hidden" name="tutorId" th:value="${tutor.TutorID}"/>
+                        <button class="btn btn-ghost"
+                                name="weekOffset"
+                                th:value="${weekOffset - 1}"
+                                type="submit">&larr;</button>
+                    </form>
+                    <span class="week-label" th:text="${weekLabel}"></span>
+                    <form action="/appointmentBrowse" method="get" style="display:inline;">
+                        <input type="hidden" name="tutorId" th:value="${tutor.TutorID}"/>
+                        <button class="btn btn-ghost"
+                                name="weekOffset"
+                                th:value="${weekOffset + 1}"
+                                type="submit">&rarr;</button>
+                    </form>
+                </div>
+
+                <!-- Calendar Table -->
+                <div class="calendar-wrapper">
+                    <table class="calendar-table">
+                        <tr>
+                            <th>Mon</th>
+                            <th>Tue</th>
+                            <th>Wed</th>
+                            <th>Thu</th>
+                            <th>Fri</th>
+                            <th>Sat</th>
+                            <th>Sun</th>
+                        </tr>
+                        <tr>
+                            <td th:each="day : ${calendarDays}" valign="top">
+                                <div class="slot slot-busy"
+                                     th:each="slot : ${day.busySlots}">
+                                    Busy<br/>
+                                    <small th:text="${slot.StartTime} + '-' + ${slot.EndTime}"></small>
+                                </div>
+                                <div class="slot slot-open"
+                                     th:each="slot : ${day.openSlots}">
+                                    Open<br/>
+                                    <small th:text="${slot.StartTime} + '-' + ${slot.EndTime}"></small>
+                                </div>
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+
+                <!-- Booking Form -->
+                <div class="booking-form">
+                    <h3>Book an Appointment</h3>
+                    <form action="/appointmentBrowse/book" method="post">
+                        <input type="hidden" name="tutorId" th:value="${tutor.TutorID}"/>
+
+                        <div class="booking-row">
+                            <div class="form-group">
+                                <label for="day">Day</label>
+                                <select id="day" name="day">
+                                    <option value="Monday">Monday</option>
+                                    <option value="Tuesday">Tuesday</option>
+                                    <option value="Wednesday">Wednesday</option>
+                                    <option value="Thursday">Thursday</option>
+                                    <option value="Friday">Friday</option>
+                                    <option value="Saturday">Saturday</option>
+                                    <option value="Sunday">Sunday</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="startTime">Start Time</label>
+                                <input type="time" id="startTime" name="startTime"/>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="endTime">End Time</label>
+                                <input type="time" id="endTime" name="endTime"/>
+                            </div>
+
+                            <div class="checkbox-group">
+                                <input type="checkbox" id="weekly"
+                                       name="weekly" value="true"/>
+                                <label for="weekly">Recurring weekly</label>
+                            </div>
+
+                            <div style="padding-bottom: 0.05rem;">
+                                <button class="btn btn-primary" type="submit">Book</button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
 </body>
 </html>

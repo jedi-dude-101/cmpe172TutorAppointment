@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <title>TutorConnect - Confirmation</title>
+    <link rel="stylesheet" th:href="@{/css/styles.css}"/>
+</head>
+<body>
+
+    <nav>
+        <a class="nav-logo" href="/">TutorConnect</a>
+        <div class="nav-links">
+            <a class="btn btn-ghost" href="/account">Account</a>
+        </div>
+    </nav>
+
+    <div class="page-wrapper">
+        <div class="card confirmation-card">
+
+            <div class="confirmation-icon">&#10003;</div>
+            <h2>Appointment Requested!</h2>
+            <p style="color: var(--text-muted); margin-top: 0.5rem;">
+                Your request has been sent to the tutor for approval.
+            </p>
+
+            <div class="confirmation-details">
+                <p>
+                    Tutor
+                    <span th:text="${tutor.FirstN} + ' ' + ${tutor.LastN}"></span>
+                </p>
+                <p>
+                    Day
+                    <span th:text="${day}"></span>
+                </p>
+                <p>
+                    Start Time
+                    <span th:text="${startTime}"></span>
+                </p>
+                <p>
+                    End Time
+                    <span th:text="${endTime}"></span>
+                </p>
+                <p>
+                    Recurring Weekly
+                    <span th:text="${weekly} ? 'Yes' : 'No'"></span>
+                </p>
+                <p>
+                    Appointment ID
+                    <span th:text="${appointment.AppointmentID}"></span>
+                </p>
+                <p>
+                    Status
+                    <span class="status-badge status-pending">Pending</span>
+                </p>
+            </div>
+
+            <div class="confirmation-actions">
+                <a class="btn btn-outline" href="/account">View Pending Appointments</a>
+                <a class="btn btn-primary" href="/">Back to Home</a>
+            </div>
+
+        </div>
+    </div>
+
+</body>
+</html>

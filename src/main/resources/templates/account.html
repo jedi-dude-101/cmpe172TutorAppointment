@@ -1,10 +1,147 @@
 <!DOCTYPE html>
-<html lang="en">
+<html xmlns:th="http://www.thymeleaf.org">
 <head>
-    <meta charset="UTF-8">
-    <title>Account</title>
+    <meta charset="UTF-8"/>
+    <title>TutorConnect - Account</title>
+    <link rel="stylesheet" th:href="@{/css/styles.css}"/>
 </head>
 <body>
-<!-- TODO: implement thymeleaf front end rendering(replaces JSP)-->
+
+    <nav>
+        <a class="nav-logo" href="/">TutorConnect</a>
+        <div class="nav-links">
+            <a class="btn btn-ghost" href="/">Home</a>
+            <a class="btn btn-danger" href="/logout">Log Out</a>
+        </div>
+    </nav>
+
+    <div class="page-wrapper">
+        <div class="account-layout">
+
+            <!-- Left: Profile Card -->
+            <div class="profile-card">
+                <div class="profile-avatar">&#128100;</div>
+                <div class="profile-name"
+                     th:text="${user.name}">Name</div>
+                <div class="profile-meta"
+                     th:text="${user.city}">City</div>
+                <div class="profile-meta"
+                     th:text="${user.userType}">Role</div>
+
+                <!-- Tutor-only info -->
+                <div th:if="${user.userType == 'tutor'}"
+                     style="margin-top: 0.5rem;">
+                    <div class="profile-meta"
+                         th:text="'$' + ${user.rate} + '/hr'"></div>
+                </div>
+
+                <hr style="border:none; border-top:1px solid var(--border); margin: 1rem 0;"/>
+                <a class="btn btn-ghost" href="#" style="width:100%; text-align:center;">
+                    Edit Profile
+                </a>
+            </div>
+
+            <!-- Right: Main Content -->
+            <div>
+
+                <!-- TUTOR VIEW -->
+                <div th:if="${user.userType == 'tutor'}">
+
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.25rem;">
+                        <h2 style="margin:0;">My Schedule</h2>
+                        <div style="display:flex; gap:0.5rem;">
+                            <a class="btn btn-outline" href="#">Students ▾</a>
+                            <a class="btn btn-primary" href="#">Add Subjects ▾</a>
+                        </div>
+                    </div>
+
+                    <!-- Pending appointment requests -->
+                    <h3 style="margin-bottom: 0.75rem;">Pending Requests</h3>
+                    <div th:if="${pendingAppointments == null or pendingAppointments.isEmpty()}">
+                        <p style="color: var(--text-muted); font-size:0.9rem;">No pending requests.</p>
+                    </div>
+                    <div class="appointment-row"
+                         th:each="appt : ${pendingAppointments}">
+                        <div class="tutor-avatar">&#128100;</div>
+                        <div class="appointment-info">
+                            <strong th:text="${appt.parentName}">Parent</strong><br/>
+                            <span th:text="${appt.Month} + '/' + ${appt.Day} + '/' + ${appt.Year}
+                                          + ' at ' + ${appt.Time}"></span>
+                        </div>
+                        <span class="status-badge status-pending">Pending</span>
+                        <form action="/appointments/accept" method="post" style="display:inline;">
+                            <input type="hidden" name="appointmentId"
+                                   th:value="${appt.AppointmentID}"/>
+                            <button class="btn btn-primary" type="submit">Accept</button>
+                        </form>
+                        <form action="/appointments/reject" method="post" style="display:inline;">
+                            <input type="hidden" name="appointmentId"
+                                   th:value="${appt.AppointmentID}"/>
+                            <button class="btn btn-danger" type="submit">Reject</button>
+                        </form>
+                    </div>
+
+                    <hr style="border:none; border-top:1px solid var(--border); margin: 1.5rem 0;"/>
+
+                    <!-- Confirmed appointments -->
+                    <h3 style="margin-bottom: 0.75rem;">Confirmed Appointments</h3>
+                    <div th:if="${confirmedAppointments == null or confirmedAppointments.isEmpty()}">
+                        <p style="color: var(--text-muted); font-size:0.9rem;">No confirmed appointments.</p>
+                    </div>
+                    <div class="appointment-row"
+                         th:each="appt : ${confirmedAppointments}">
+                        <div class="tutor-avatar">&#128100;</div>
+                        <div class="appointment-info">
+                            <strong th:text="${appt.parentName}">Parent</strong><br/>
+                            <span th:text="${appt.Month} + '/' + ${appt.Day} + '/' + ${appt.Year}
+                                          + ' at ' + ${appt.Time}"></span>
+                        </div>
+                        <span class="status-badge status-approved">Confirmed</span>
+                    </div>
+
+                </div>
+
+                <!-- PARENT VIEW -->
+                <div th:if="${user.userType == 'parent'}">
+
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.25rem;">
+                        <h2 style="margin:0;">My Appointments</h2>
+                        <a class="btn btn-primary" href="#">Students ▾</a>
+                    </div>
+
+                    <div th:if="${appointments == null or appointments.isEmpty()}">
+                        <div class="empty-state">
+                            <p>No appointments yet.</p>
+                            <a class="btn btn-primary" href="/" style="margin-top:1rem;">
+                                Find a Tutor
+                            </a>
+                        </div>
+                    </div>
+
+                    <div class="appointment-row"
+                         th:each="appt : ${appointments}">
+                        <div class="tutor-avatar">&#128100;</div>
+                        <div class="appointment-info">
+                            <strong th:text="${appt.tutorName}">Tutor</strong><br/>
+                            <span th:text="${appt.Month} + '/' + ${appt.Day} + '/' + ${appt.Year}
+                                          + ' at ' + ${appt.Time}"></span>
+                        </div>
+                        <span class="status-badge status-pending"
+                              th:if="${!appt.Accepted}">Pending</span>
+                        <span class="status-badge status-approved"
+                              th:if="${appt.Accepted}">Confirmed</span>
+                        <form action="/appointments/cancel" method="post">
+                            <input type="hidden" name="appointmentId"
+                                   th:value="${appt.AppointmentID}"/>
+                            <button class="btn btn-ghost" type="submit">Cancel</button>
+                        </form>
+                    </div>
+
+                </div>
+
+            </div>
+        </div>
+    </div>
+
 </body>
 </html>

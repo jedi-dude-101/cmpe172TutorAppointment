@@ -1,14 +1,104 @@
 <!DOCTYPE html>
-<html lang="en">
+<html xmlns:th="http://www.thymeleaf.org">
 <head>
-    <meta charset="UTF-8">
-    <title>Create Account</title>
+    <meta charset="UTF-8"/>
+    <title>TutorConnect - Create Account</title>
+    <link rel="stylesheet" th:href="@{/css/styles.css}"/>
 </head>
-<!-- TODO: implement thymeleaf front end rendering(replaces JSP)-->
-<body>
-Create account
-are you a tutor?
-username
-Password
+<body class="auth-page">
+
+    <nav>
+        <a class="nav-logo" href="/">TutorConnect</a>
+        <div class="nav-links">
+            <a class="btn btn-ghost" href="/login">Log In</a>
+        </div>
+    </nav>
+
+    <div class="auth-container">
+        <div class="auth-card" style="max-width: 520px;">
+            <h2>Create Account</h2>
+
+            <!-- Error Message -->
+            <div class="alert-error" th:if="${error}" th:text="${error}"></div>
+
+            <form action="/createAccount" method="post">
+
+                <div class="form-group">
+                    <label>I am a...</label>
+                    <div class="radio-group">
+                        <label>
+                            <input type="radio" name="userType" value="tutor"
+                                   id="roletutor" required
+                                   onclick="document.getElementById('tutorFields').style.display='block'"/>
+                            Tutor
+                        </label>
+                        <label>
+                            <input type="radio" name="userType" value="parent"
+                                   id="roleparent" required
+                                   onclick="document.getElementById('tutorFields').style.display='none'"/>
+                            Parent
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Name Row -->
+                <div style="display:flex; gap:0.75rem;">
+                    <div class="form-group" style="flex:2;">
+                        <label for="firstName">First Name</label>
+                        <input type="text" id="firstName" name="firstName"
+                               placeholder="First" required/>
+                    </div>
+                    <div class="form-group" style="flex:1;">
+                        <label for="mi">MI</label>
+                        <input type="text" id="mi" name="mi"
+                               placeholder="M" maxlength="1"/>
+                    </div>
+                    <div class="form-group" style="flex:2;">
+                        <label for="lastName">Last Name</label>
+                        <input type="text" id="lastName" name="lastName"
+                               placeholder="Last" required/>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="city">City</label>
+                    <input type="text" id="city" name="city"
+                           placeholder="e.g. San Jose" required/>
+                </div>
+
+                <!-- Tutor-only fields -->
+                <div id="tutorFields" style="display:none;">
+                    <div class="form-group">
+                        <label for="rate">Hourly Rate ($/hr)</label>
+                        <input type="text" id="rate" name="rate" placeholder="e.g. 45.00"/>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="username">Username</label>
+                    <input type="text" id="username" name="username"
+                           placeholder="Choose a username" required/>
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" name="password"
+                           placeholder="Choose a password" required/>
+                </div>
+
+                <button class="btn btn-primary" type="submit"
+                        style="width:100%; padding: 0.75rem; font-size:1rem;">
+                    Create Account
+                </button>
+
+            </form>
+
+            <div class="auth-footer">
+                Already have an account?
+                <a href="/login">Log in</a>
+            </div>
+        </div>
+    </div>
+
 </body>
 </html>

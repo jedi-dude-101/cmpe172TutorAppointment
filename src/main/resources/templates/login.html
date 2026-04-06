@@ -1,10 +1,65 @@
 <!DOCTYPE html>
-<html lang="en">
+<html xmlns:th="http://www.thymeleaf.org">
 <head>
-    <meta charset="UTF-8">
-    <title>Login</title>
+    <meta charset="UTF-8"/>
+    <title>TutorConnect - Log In</title>
+    <link rel="stylesheet" th:href="@{/css/styles.css}"/>
 </head>
-<body>
+<body class="auth-page">
+
+    <nav>
+        <a class="nav-logo" href="/">TutorConnect</a>
+        <div class="nav-links"></div>
+    </nav>
+
+    <div class="auth-container">
+        <div class="auth-card">
+            <h2>Log In</h2>
+
+            <!-- Error Message -->
+            <div class="alert-error" th:if="${error}" th:text="${error}"></div>
+
+            <form action="/login" method="post">
+
+                <div class="form-group">
+                    <label>I am a...</label>
+                    <div class="radio-group">
+                        <label>
+                            <input type="radio" name="userType" value="tutor" required/>
+                            Tutor
+                        </label>
+                        <label>
+                            <input type="radio" name="userType" value="parent" required/>
+                            Parent
+                        </label>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="username">Username</label>
+                    <input type="text" id="username" name="username"
+                           placeholder="Enter your username" required/>
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" name="password"
+                           placeholder="Enter your password" required/>
+                </div>
+
+                <button class="btn btn-primary" type="submit"
+                        style="width:100%; padding: 0.75rem; font-size:1rem;">
+                    Log In
+                </button>
+
+            </form>
+
+            <div class="auth-footer">
+                Don't have an account?
+                <a href="/createAccount">Create one</a>
+            </div>
+        </div>
+    </div>
 
 </body>
 </html>

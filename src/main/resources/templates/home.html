@@ -1,32 +1,113 @@
 <!DOCTYPE html>
-<html lang="en">
+<html xmlns:th="http://www.thymeleaf.org">
 <head>
-    <meta charset="UTF-8">
+    <meta charset="UTF-8"/>
     <title>TutorConnect - Home</title>
+    <link rel="stylesheet" th:href="@{/css/styles.css}"/>
 </head>
 <body>
-<!-- TODO: implement thymeleaf front end rendering(replaces JSP)-->
-    <!-- Navigation -->
-    <header>
-        <span><strong>TutorConnect</strong></span>
-        <a href ="/account">Account</a>
-        <a href ="/login">Log In</a>
-        <a href ="/appointmentBrowse">appointmentBrowseDebug</a>
-    </header>
-    <hr/>
-    <!-- Filter Tutors -->
-    <form action="/" method="get">
-        <fieldset>
-            <legend>Filters</legend>
-            subject, city, day, time, rate
-        </fieldset>
-    </form>
-    <h2>Tutors</h2>
-    <!-- if no results, print "No results found" -->
-    <!-- Tutors search results -->
-    <hr/>
-    <table>
-        <tr> tutor name </tr>
-    </table>
+
+    <!-- Navbar -->
+    <nav>
+        <span class="nav-logo">TutorConnect</span>
+        <div class="nav-links">
+            <th:block th:if="${session.userType != null}">
+                <a class="btn btn-ghost" href="/account">Account</a>
+                <a class="btn btn-danger" href="/logout">Log Out</a>
+            </th:block>
+            <th:block th:if="${session.userType == null}">
+                <a class="btn btn-ghost" href="/account">Account</a>
+                <a class="btn btn-primary" href="/login">Log In</a>
+            </th:block>
+        </div>
+    </nav>
+
+    <div class="page-wrapper">
+        <div class="page-title">
+            <h1>Find a Tutor</h1>
+        </div>
+
+        <!-- Filter Bar -->
+        <div class="filter-bar">
+            <form action="/" method="get">
+                <fieldset>
+                    <legend>Filters</legend>
+                    <div class="filter-row">
+
+                        <div class="form-group">
+                            <label for="subject">Subject</label>
+                            <select id="subject" name="subject">
+                                <option value="">All Subjects</option>
+                                <option value="Math"    th:selected="${subject == 'Math'}">Math</option>
+                                <option value="Science" th:selected="${subject == 'Science'}">Science</option>
+                                <option value="English" th:selected="${subject == 'English'}">English</option>
+                                <option value="History" th:selected="${subject == 'History'}">History</option>
+                                <option value="Physics" th:selected="${subject == 'Physics'}">Physics</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="city">City</label>
+                            <input type="text" id="city" name="city"
+                                   th:value="${city}" placeholder="e.g. San Jose"/>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="day">Day</label>
+                            <select id="day" name="day">
+                                <option value="">Any Day</option>
+                                <option value="Monday"    th:selected="${day == 'Monday'}">Monday</option>
+                                <option value="Tuesday"   th:selected="${day == 'Tuesday'}">Tuesday</option>
+                                <option value="Wednesday" th:selected="${day == 'Wednesday'}">Wednesday</option>
+                                <option value="Thursday"  th:selected="${day == 'Thursday'}">Thursday</option>
+                                <option value="Friday"    th:selected="${day == 'Friday'}">Friday</option>
+                                <option value="Saturday"  th:selected="${day == 'Saturday'}">Saturday</option>
+                                <option value="Sunday"    th:selected="${day == 'Sunday'}">Sunday</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="time">Time</label>
+                            <input type="time" id="time" name="time" th:value="${time}"/>
+                        </div>
+
+                        <div class="filter-actions">
+                            <button class="btn btn-primary" type="submit">Search</button>
+                            <a class="btn btn-ghost" href="/">Clear</a>
+                        </div>
+
+                    </div>
+                </fieldset>
+            </form>
+        </div>
+
+        <!-- Tutor Listing -->
+        <h2>Tutors</h2>
+
+        <div class="empty-state" th:if="${tutors == null or tutors.isEmpty()}">
+            <p>No tutors found matching your filters.</p>
+        </div>
+
+        <div class="tutor-list">
+            <div class="tutor-card" th:each="tutor : ${tutors}">
+                <div class="tutor-avatar">&#128100;</div>
+                <div class="tutor-info">
+                    <div class="tutor-name"
+                         th:text="${tutor.FirstN} + ' ' + ${tutor.LastN}"></div>
+                    <div class="tutor-meta">
+                        <span th:text="${tutor.City}"></span>
+                        <span class="tag" th:text="${tutor.TopSubject}"></span>
+                    </div>
+                </div>
+                <div class="tutor-rate"
+                     th:text="'$' + ${tutor.Rate} + '/hr'"></div>
+                <a class="btn btn-primary"
+                   th:href="@{/appointmentBrowse(tutorId=${tutor.TutorID})}">
+                    View &amp; Book
+                </a>
+            </div>
+        </div>
+
+    </div>
 </body>
 </html>
