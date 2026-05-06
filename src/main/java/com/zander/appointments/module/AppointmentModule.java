@@ -1,7 +1,12 @@
 package com.zander.appointments.module;
 
+import com.zander.appointments.exception.BookingException;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.cglib.core.Local;
+import org.springframework.dao.DataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Component;
 
@@ -15,6 +20,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.atomic.AtomicInteger;
 
 /**
  * AppointmentModule — Table Module pattern
@@ -30,6 +36,12 @@ public class AppointmentModule {
     private TutorModule tutorModule;
     @Autowired
     private NotificationService notificationService;
+
+    private static final Logger log = LoggerFactory.getLogger(AppointmentModule.class);
+    private static final AtomicInteger bookingCount = new AtomicInteger(0);
+    private static final AtomicInteger failedBookingCount = new AtomicInteger(0);
+    private static final AtomicInteger avgLatencyMs = new AtomicInteger(0);
+
 
     // ----------------------------------------------------------------
     // Get all pending appointments for a tutor (Accepted = false)
@@ -102,10 +114,11 @@ public class AppointmentModule {
         BigDecimal rate       = (BigDecimal) tutorModule.findById(tutorId).get("Rate");
         BigDecimal timeLengthDecimal = BigDecimal.valueOf(duration.toMinutes()).divide(BigDecimal.valueOf(60));
         BigDecimal cost       = timeLengthDecimal.multiply(rate);
-
-        jdbcTemplate.update(
-            """
-            INSERT INTO Appointment
+        try {
+            jdbcTemplate.update(
+                    """
+            
+                            INSERT INTO Appointment
             (TutorID, ParentID, Year, Month, Day, Time, TimeLength, Price, Accepted, weekly)
             VALUES (?, ?, ?, ?, ?, ?, ?, ?, false, ?)
             """,
@@ -116,10 +129,17 @@ public class AppointmentModule {
             date.getDayOfMonth(),
             startTime,
             timeLengthDecimal,
-            cost,  // TODO: calculate from tutor rate and timeLength
+            cost,
             weekly
         );
-
+        bookingCount.incrementAndGet();
+        log.info("Appointment booked: parentId={},tutorId={}", parentId, tutorId);
+        }
+        catch (DataAccessException e){
+            failedBookingCount.incrementAndGet();
+            log.error("DB error booking appointment: parentID={},tutorID={}",parentId,tutorId,e);
+            throw new BookingException("Unable to complete booking. Please try again");
+        }
         notificationService.sendConfirmation("zander.gay@sjsu.edu", "zander", date.toString());
     }
 
@@ -225,4 +245,21 @@ public class AppointmentModule {
             + " to " + sunday.getMonth() + " " + sunday.getDayOfMonth()
             + " " + sunday.getYear();
     }
+
+    public Map health(){
+        Map status = new HashMap<String,String>();
+        try{
+            jdbcTemplate.queryForObject("SELECT 1", Integer.class);
+            status.put("database","UP");
+        } catch (Exception e){
+            status.put("database","DOWN");
+            log.error("Health check: DB unreachable",e);
+        }
+        status.put("Status", "UP");
+        status.put("bookingsThisSession", bookingCount);
+        status.put("failedBookings", failedBookingCount);
+        status.put("avgBookingLatencyMs", avgLatencyMs);
+        return status;
+    }
 }
+

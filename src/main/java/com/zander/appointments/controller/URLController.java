@@ -274,4 +274,8 @@ public class URLController {
         appointmentModule.delete(appointmentId);
         return "redirect:/account";
     }
+    @GetMapping("/health")
+    public Map health(){
+        return appointmentModule.health();
+    }
 }

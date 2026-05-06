@@ -30,8 +30,6 @@ public class NotificationService {
         request.setMethod(Method.POST);
         request.setEndpoint("mail/send");
         request.setBody(mail.build());
-        System.out.println("Before Mail API Request");
         sg.api(request);
-        System.out.println("After Mail API Request");
     }
 }
