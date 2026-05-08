@@ -312,8 +312,10 @@ input:focus, select:focus, textarea:focus {
 /* ── Calendar ── */
 .calendar-wrapper {
     overflow-x: auto;
+    margin-bottom: 1.5rem;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
 }
-
 .week-nav {
     display: flex;
     align-items: center;
@@ -604,3 +606,133 @@ input:focus, select:focus, textarea:focus {
 }
 
 .empty-state p { font-size: 1rem; }
+
+.calendar-grid {
+    display: flex;
+    flex-direction: row;  /* ← add this */
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    min-height: 480px;
+    background: var(--surface);  /* ← add this */
+}
+
+/* Time axis */
+.time-axis {
+    width: 56px;
+    flex-shrink: 0;
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+}
+
+.time-axis-spacer {
+    height: 36px; /* matches calendar-day-header height */
+    border-bottom: 1px solid var(--border);
+}
+
+.time-slots-column {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+}
+
+.time-label {
+    flex: 1;
+    display: flex;
+    align-items: flex-start;
+    justify-content: flex-end;
+    padding: 0 6px;
+    font-size: 0.7rem;
+    color: var(--text-muted);
+    border-bottom: 1px solid var(--border);
+    min-height: 20px;
+}
+
+/* Day columns */
+.calendar-days {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+}
+
+.calendar-header {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    height: 36px;
+    border-bottom: 1px solid var(--border);
+    background: var(--accent, #2d5a3d);
+}
+
+.calendar-day-header {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: white;
+    border-right: 1px solid rgba(255,255,255,0.15);
+}
+
+.calendar-body {
+    flex: 1;
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    min-height: 440px;
+}
+
+.calendar-day-col {
+    position: relative;
+    border-right: 1px solid var(--border);
+    min-height: 360px;
+    display: flex;
+    flex-direction: column;
+    padding: 4px;
+    gap: 3px;
+}
+
+.hour-line {
+    height: 20px;
+    border-bottom: 1px solid var(--border);
+    opacity: 0.4;
+    pointer-events: none;
+    position: relative;
+}
+.subject-dropdown {
+    display: none;
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-lg);
+    z-index: 200;
+    min-width: 180px;
+    padding: 0.5rem 0;
+}
+
+.subject-dropdown.open {
+    display: block;
+}
+
+.subject-option {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.4rem 0.75rem;
+    font-size: 0.9rem;
+    text-transform: none;
+    letter-spacing: 0;
+    color: var(--text);
+    font-weight: 400;
+    cursor: pointer;
+}
+
+.subject-option:hover {
+    background: var(--accent-light);
+}
+
+.subject-option input {
+    width: auto;
+}

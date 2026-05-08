@@ -1,5 +1,6 @@
 package com.zander.appointments.controller;
 
+import com.zander.appointments.exception.OverlapException;
 import com.zander.appointments.module.AppointmentModule;
 import com.zander.appointments.module.AuthModule;
 import com.zander.appointments.module.ParentModule;
@@ -15,6 +16,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 
 import java.io.IOException;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 @Controller
@@ -26,7 +28,7 @@ public class URLController {
     @Autowired private AuthModule        authModule;
 
     // ================================================================
-    // HOME — GET /
+    // HOME  GET /
     // ================================================================
     @GetMapping("/")
     public String home(
@@ -48,7 +50,7 @@ public class URLController {
     }
 
     // ================================================================
-    // LOGIN — GET /login
+    // LOGIN  GET /login
     // ================================================================
     @GetMapping("/login")
     public String login() {
@@ -56,7 +58,7 @@ public class URLController {
     }
 
     // ================================================================
-    // LOGIN — POST /login
+    // LOGIN  POST /login
     // ================================================================
     @PostMapping("/login")
     public String processLogin(
@@ -95,7 +97,7 @@ public class URLController {
     }
 
     // ================================================================
-    // LOGOUT — GET /logout
+    // LOGOUT  GET /logout
     // ================================================================
     @GetMapping("/logout")
     public String logout(HttpSession session) {
@@ -104,7 +106,7 @@ public class URLController {
     }
 
     // ================================================================
-    // CREATE ACCOUNT — GET /createAccount
+    // CREATE ACCOUNT  GET /createAccount
     // ================================================================
     @GetMapping("/createAccount")
     public String createAccount() {
@@ -112,7 +114,7 @@ public class URLController {
     }
 
     // ================================================================
-    // CREATE ACCOUNT — POST /createAccount
+    // CREATE ACCOUNT  POST /createAccount
     // ================================================================
     @PostMapping("/createAccount")
     public String processCreateAccount(
@@ -153,7 +155,7 @@ public class URLController {
     }
 
     // ================================================================
-    // ACCOUNT — GET /account
+    // ACCOUNT  GET /account
     // ================================================================
     @GetMapping("/account")
     public String account(HttpSession session, Model model) {
@@ -187,9 +189,23 @@ public class URLController {
         model.addAttribute("user", user);
         return "account";
     }
+    // ================================================================
+    // ADD SUBJECT POST /account/addSubjects
+    // ================================================================
+    @PostMapping("/account/subjects")
+    public String addSubjects(
+            @RequestParam(required = false) List<String> subjects,
+            HttpSession session){
+        Integer userID = (Integer) session.getAttribute("userId");
+        if(userID == null) return "redirect:/login";
+        if(subjects != null) {
+            tutorModule.updateSubjects(userID, subjects);
+        }
+        return "redirect:/account";
+    }
 
     // ================================================================
-    // APPOINTMENT BROWSE — GET /appointmentBrowse
+    // APPOINTMENT BROWSE  GET /appointmentBrowse
     // ================================================================
     @GetMapping("/appointmentBrowse")
     public String appointmentBrowse(
@@ -212,19 +228,20 @@ public class URLController {
     @PostMapping("/appointmentBrowse/book")
     public String bookAppointment(
             @RequestParam int    tutorId,
+            @RequestParam int weekOffSet,
             @RequestParam String day,
             @RequestParam String startTime,
             @RequestParam String endTime,
             @RequestParam(defaultValue = "false") boolean weekly,
             HttpSession session,
-            Model model) throws IOException {
+            Model model) throws IOException, OverlapException {
 
         Integer parentId = (Integer) session.getAttribute("userId");
         String  userType = (String)  session.getAttribute("userType");
 
         if (parentId == null || !"parent".equals(userType)) return "redirect:/login";
 
-        appointmentModule.book(tutorId, parentId, day, startTime, endTime, weekly);
+        appointmentModule.book(tutorId, parentId, day, weekOffSet, startTime, endTime, weekly);
 
         model.addAttribute("tutor",       tutorModule.findById(tutorId));
         model.addAttribute("appointment", appointmentModule.getLastBooked(tutorId, parentId));

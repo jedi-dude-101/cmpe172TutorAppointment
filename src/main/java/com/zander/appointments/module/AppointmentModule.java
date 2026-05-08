@@ -1,21 +1,27 @@
 package com.zander.appointments.module;
 
 import com.zander.appointments.exception.BookingException;
+import com.zander.appointments.exception.OverlapException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.cglib.core.Local;
 import org.springframework.dao.DataAccessException;
+import org.springframework.dao.support.DataAccessUtils;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Isolation;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.io.IOException;
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.DayOfWeek;
 import java.time.Duration;
 import java.time.LocalDate;
 import java.time.LocalTime;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -95,16 +101,20 @@ public class AppointmentModule {
     // ----------------------------------------------------------------
     // Insert a new appointment
     // ----------------------------------------------------------------
-    public void book(int tutorId, int parentId, String day,
-                     String startTime, String endTime, boolean weekly) throws IOException {
+    @Transactional(isolation = Isolation.REPEATABLE_READ)
+    public void book(int tutorId, int parentId, String day, int weekOffSet,
+                     String startTime, String endTime, boolean weekly) throws IOException, OverlapException {
 
+//        LocalDate date = LocalDate.now()
+//            .with(DayOfWeek.valueOf(day.toUpperCase()));
+//
+//        // If that day already passed this week, move to next week
+//        if (date.isBefore(LocalDate.now())) {
+//            date = date.plusWeeks(1);
+//        }
+        DayOfWeek dayOfWeek = DayOfWeek.valueOf(day.toUpperCase());
         LocalDate date = LocalDate.now()
-            .with(DayOfWeek.valueOf(day.toUpperCase()));
-
-        // If that day already passed this week, move to next week
-        if (date.isBefore(LocalDate.now())) {
-            date = date.plusWeeks(1);
-        }
+                .with(DayOfWeek.MONDAY).plusWeeks(weekOffSet).with(dayOfWeek);
         System.out.println(startTime);
         System.out.println(endTime);
 
@@ -112,15 +122,40 @@ public class AppointmentModule {
         LocalTime end = LocalTime.parse(endTime);
         Duration duration = Duration.between(start, end);
         BigDecimal rate       = (BigDecimal) tutorModule.findById(tutorId).get("Rate");
-        BigDecimal timeLengthDecimal = BigDecimal.valueOf(duration.toMinutes()).divide(BigDecimal.valueOf(60));
+        BigDecimal timeLengthDecimal = BigDecimal.valueOf(duration.toMinutes())
+                .divide(BigDecimal.valueOf(60), 2, RoundingMode.HALF_UP);
         BigDecimal cost       = timeLengthDecimal.multiply(rate);
+
         try {
+            // Lock the tutor row, blocks any other transaction trying to book this tutor
+            jdbcTemplate.queryForObject(
+                    "SELECT TutorID FROM Tutor WHERE TutorID = ?",
+                    Integer.class, tutorId
+            );
+            Integer conflicts = jdbcTemplate.queryForObject(
+                    "SELECT COUNT(*) FROM Appointment " +
+                            "WHERE TutorID = ? AND Year = ? AND Month = ? AND Day = ? " +
+                            "AND Time < ? AND EndTime > ?",
+                    Integer.class,
+                    tutorId,
+                    date.getYear(),
+                    date.getMonthValue(),
+                    date.getDayOfMonth(),
+                    end,
+                    start
+            );
+
+
+            if (conflicts == null || conflicts > 0) {
+                throw new OverlapException("Time slot conflicts",tutorId);
+            }
+
             jdbcTemplate.update(
                     """
             
                             INSERT INTO Appointment
-            (TutorID, ParentID, Year, Month, Day, Time, TimeLength, Price, Accepted, weekly)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, false, ?)
+            (TutorID, ParentID, Year, Month, Day, Time, TimeLength, EndTime, Price, Accepted, weekly)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, false, ?)
             """,
             tutorId,
             parentId,
@@ -129,11 +164,14 @@ public class AppointmentModule {
             date.getDayOfMonth(),
             startTime,
             timeLengthDecimal,
+            endTime,
             cost,
             weekly
         );
         bookingCount.incrementAndGet();
         log.info("Appointment booked: parentId={},tutorId={}", parentId, tutorId);
+        } catch (OverlapException e){
+            throw e;
         }
         catch (DataAccessException e){
             failedBookingCount.incrementAndGet();
@@ -183,7 +221,10 @@ public class AppointmentModule {
     // Returns a list of 7 day maps, each with openSlots and busySlots
     // ----------------------------------------------------------------
     public List<Map<String, Object>> buildCalendar(int tutorId, int weekOffset) {
-
+        LocalDate monday = LocalDate.now()
+                .with(DayOfWeek.MONDAY)
+                .plusWeeks(weekOffset);
+        LocalDate sunday = monday.plusDays(6);
         // Get tutor's availability (open slots)
         List<Map<String, Object>> availability = jdbcTemplate.queryForList(
             "SELECT * FROM Availability WHERE TutorID = ?", tutorId
@@ -216,10 +257,19 @@ public class AppointmentModule {
                     ((Number) appt.get("Month")).intValue(),
                     ((Number) appt.get("Day")).intValue()
                 );
-                if (apptDate.getDayOfWeek().name().equalsIgnoreCase(dayName)) {
+
+
+
+                if (!apptDate.isBefore(monday) && !apptDate.isAfter(sunday) && apptDate.getDayOfWeek().name().equalsIgnoreCase(dayName)) {
+                    DateTimeFormatter output = DateTimeFormatter.ofPattern("h:mm a");
                     Map<String, Object> slot = new HashMap<>();
-                    slot.put("StartTime", appt.get("Time"));
-                    slot.put("EndTime",   appt.get("Time"));
+                    LocalTime slotStart = ((java.sql.Time) appt.get("Time")).toLocalTime();
+                    int offsetHours = slotStart.getHour() - 6;
+                    int offsetMinutes = slotStart.getMinute();
+                    int topPx = (offsetHours * 45) + (offsetMinutes * 20 / 60); // 20px per hour
+                    slot.put("TopOffset", topPx);
+                    slot.put("StartTime", slotStart.format(output));
+                    slot.put("EndTime",   ((java.sql.Time) appt.get("EndTime")).toLocalTime().format(output));
                     busySlots.add(slot);
                 }
             }

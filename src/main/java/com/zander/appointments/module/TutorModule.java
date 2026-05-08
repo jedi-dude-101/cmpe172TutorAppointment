@@ -111,4 +111,19 @@ public class TutorModule {
             "SELECT Subject FROM ProvidedSubjects WHERE TutorID = ?", tutorId
         );
     }
+    // ----------------------------------------------------------------
+    // Add subjects for a tutor
+    // ----------------------------------------------------------------
+    public void updateSubjects(int tutorId, List<String> subjects){
+        // Clear existing subjects first
+        jdbcTemplate.update("DELETE FROM ProvidedSubjects WHERE TutorID = ?", tutorId);
+
+        // Insert new ones
+        for (String subject : subjects) {
+            jdbcTemplate.update(
+                    "INSERT INTO ProvidedSubjects (TutorID, Subject) VALUES (?, ?)",
+                    tutorId, subject
+            );
+        }
+    }
 }

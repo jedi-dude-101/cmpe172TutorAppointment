@@ -50,8 +50,41 @@
                     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.25rem;">
                         <h2 style="margin:0;">My Schedule</h2>
                         <div style="display:flex; gap:0.5rem;">
-                            <a class="btn btn-outline" href="#">Students ▾</a>
-                            <a class="btn btn-primary" href="#">Add Subjects ▾</a>
+                            <!-- Students dropdown -->
+                            <div style="position:relative; display:inline-block;">
+                                <button class="btn btn-outline" type="button"
+                                        onclick="this.nextElementSibling.classList.toggle('open')">
+                                    Students ▾
+                                </button>
+                                <div class="subject-dropdown">
+                                    <!-- students list here later -->
+                                </div>
+                            </div>
+
+                            <div style="position:relative; display:inline-block;">
+                                <button class="btn btn-primary" type="button"
+                                        onclick="this.nextElementSibling.classList.toggle('open')">
+                                    Add Subjects ▾
+                                </button>
+                                <div class="subject-dropdown">
+                                    <form action="/account/subjects" method="post">
+                                        <label class="subject-option">
+                                            <input type="checkbox" name="subjects" value="Math"/> Math
+                                        </label>
+                                        <label class="subject-option">
+                                            <input type="checkbox" name="subjects" value="Science"/> Science
+                                        </label>
+                                        <label class="subject-option">
+                                            <input type="checkbox" name="subjects" value="English"/> English
+                                        </label>
+                                        <div style="padding: 0.5rem 0.75rem;">
+                                            <button class="btn btn-primary" type="submit" style="width:100%; font-size:0.85rem;">
+                                                Save
+                                            </button>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
                         </div>
                     </div>
 
@@ -142,6 +175,14 @@
             </div>
         </div>
     </div>
-
+    <script>
+        document.addEventListener('click', function(e) {
+            document.querySelectorAll('.subject-dropdown.open').forEach(function(dropdown) {
+                if (!dropdown.parentElement.contains(e.target)) {
+                    dropdown.classList.remove('open');
+                }
+            });
+        });
+    </script>
 </body>
 </html>
