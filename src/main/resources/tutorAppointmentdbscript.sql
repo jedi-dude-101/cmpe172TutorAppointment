@@ -1,6 +1,14 @@
 CREATE DATABASE IF NOT EXISTS tutor_db;
 USE tutor_db;
 
+DROP TABLE IF EXISTS appointment;
+DROP TABLE IF EXISTS availability;
+DROP TABLE IF EXISTS providedsubjects;
+DROP TABLE IF EXISTS student;
+DROP TABLE IF EXISTS clients;
+DROP TABLE IF EXISTS parent;
+DROP TABLE IF EXISTS tutor;
+
 -- Tutor table
 CREATE TABLE Tutor (
     TutorID     INT AUTO_INCREMENT PRIMARY KEY,
@@ -9,14 +17,18 @@ CREATE TABLE Tutor (
     LastN       VARCHAR(50) NOT NULL,
     City        VARCHAR(100),
     Rate        DECIMAL(10,2),
-    Rating      DECIMAL(3,2)
+    Rating      DECIMAL(3,2),
+    Username        VARCHAR(50) UNIQUE NOT NULL,
+    PasswordHash    VARCHAR(255) NOT NULL
 );
 
 -- Parent (customer) table
 CREATE TABLE Parent (
     ParentID    INT AUTO_INCREMENT PRIMARY KEY,
     Name        VARCHAR(100) NOT NULL,
-    City        VARCHAR(100)
+    City        VARCHAR(100),
+    Username        VARCHAR(50) UNIQUE NOT NULL,
+    PasswordHash    VARCHAR(255) NOT NULL
 );
 
 -- Student as weak entity (identified by ParentID + Name)
@@ -40,8 +52,10 @@ CREATE TABLE Appointment (
     Day             INT NOT NULL,
     Time            TIME NOT NULL,
     TimeLength      DECIMAL(4,2),
+    EndTime			TIME NOT NULL,
     Price           DECIMAL(10,2),
     Accepted        BOOLEAN DEFAULT FALSE,
+    weekly			BOOLEAN DEFAULT FALSE,
     FOREIGN KEY (TutorID) REFERENCES Tutor(TutorID),
     FOREIGN KEY (ParentID) REFERENCES Parent(ParentID)
 );
@@ -77,14 +91,15 @@ CREATE TABLE Availability (
 -- Mock Data
 -- -----------------------------------------------
 
-INSERT INTO Tutor (FirstN, MI, LastN, City, Rate, Rating) VALUES
-    ('Alice', 'M', 'Johnson', 'San Jose',  45.00, 4.8),
-    ('Bob',   'T', 'Smith',   'San Jose',  35.00, 4.5),
-    ('Carol', 'L', 'Davis',   'Sunnyvale', 50.00, 4.9);
 
-INSERT INTO Parent (Name, City) VALUES
-    ('David Lee',    'San Jose'),
-    ('Maria Garcia', 'Sunnyvale');
+INSERT INTO Tutor (FirstN, MI, LastN, City, Rate, Rating, Username, PasswordHash) VALUES
+    ('Alice', 'M', 'Johnson',  'San Jose',   45.00, 4.8, 'alice.johnson',  '$2a$10$7EqJtq98hPqEX7fNZaFWoOe3z1234567890abcdefghijklmnopqrstu'),
+    ('Bob',   'T', 'Smith',    'San Jose',   35.00, 4.5, 'bob.smith',      '$2a$10$7EqJtq98hPqEX7fNZaFWoOe3z1234567890abcdefghijklmnopqrstu'),
+    ('Carol', 'L', 'Davis',    'Sunnyvale',  50.00, 4.9, 'carol.davis',    '$2a$10$7EqJtq98hPqEX7fNZaFWoOe3z1234567890abcdefghijklmnopqrstu');
+
+INSERT INTO Parent (Name, City, Username, PasswordHash) VALUES
+    ('David Lee',    'San Jose',  'david.lee',    '$2a$10$7EqJtq98hPqEX7fNZaFWoOe3z1234567890abcdefghijklmnopqrstu'),
+    ('Maria Garcia', 'Sunnyvale', 'maria.garcia', '$2a$10$7EqJtq98hPqEX7fNZaFWoOe3z1234567890abcdefghijklmnopqrstu');
 
 -- Students identified by (ParentID, Name)
 INSERT INTO Student (ParentID, Name, Subject, Age) VALUES

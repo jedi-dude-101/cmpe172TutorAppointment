@@ -1,0 +1,14 @@
+spring.application.name=cmpe172TutorAppointment
+
+# Zander additions
+#JDBC connection
+spring.datasource.url=jdbc:mysql://localhost:3306/tutor_db
+spring.datasource.username=${DB_USERNAME}
+spring.datasource.password=${DB_PASSWORD}
+spring.datasource.driver-class-name=com.mysql.cj.jdbc.Driver
+
+# Mail Sending API
+sendgrid.api.key= YOUR_SENDGRID_API_KEY
+# Security
+# Disable JPA/Hibernate autoconfiguration since we're using plain JDBC
+spring.jpa.hibernate.ddl-auto=none
