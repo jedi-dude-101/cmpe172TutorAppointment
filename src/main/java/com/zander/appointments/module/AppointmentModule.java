@@ -101,7 +101,9 @@ public class AppointmentModule {
     // ----------------------------------------------------------------
     // Insert a new appointment
     // ----------------------------------------------------------------
-    @Transactional(isolation = Isolation.REPEATABLE_READ)
+    // READ_COMMITTED so that, once this booking holds the tutor lock below, the overlap
+    // check sees any booking that another transaction committed while this one waited.
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     public void book(int tutorId, int parentId, String day, int weekOffSet,
                      String startTime, String endTime, boolean weekly) throws IOException, OverlapException {
 
@@ -127,9 +129,10 @@ public class AppointmentModule {
         BigDecimal cost       = timeLengthDecimal.multiply(rate);
 
         try {
-            // Lock the tutor row, blocks any other transaction trying to book this tutor
+            // Lock the tutor row, blocks any other transaction trying to book this tutor.
+            // FOR UPDATE is what takes the lock: a plain SELECT in MySQL reads without locking.
             jdbcTemplate.queryForObject(
-                    "SELECT TutorID FROM Tutor WHERE TutorID = ?",
+                    "SELECT TutorID FROM Tutor WHERE TutorID = ? FOR UPDATE",
                     Integer.class, tutorId
             );
             Integer conflicts = jdbcTemplate.queryForObject(
